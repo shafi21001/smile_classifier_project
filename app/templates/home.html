@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Smile Classifier{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 offset-lg-1">
+        <div class="card p-4">
+            <h2 class="text-primary mb-3">Welcome to Smile Classifier - YourID</h2>
+            <p class="lead">An end-to-end Machine Learning web application designed to classify faces into <strong>Smiling</strong> or <strong>Not Smiling</strong>.</p>
+            <hr>
+
+            <h4 class="mt-4">🛠️ Architecture & Technical Overview</h4>
+            
+            <div class="mt-3">
+                <h5>1. Model & Framework Selection</h5>
+                <p>
+                    We selected <strong>Scikit-Learn</strong> as our core machine learning framework and the 
+                    <strong>Support Vector Classifier (SVC)</strong> with a Radial Basis Function (RBF) kernel as our model.
+                </p>
+                <ul>
+                    <li><strong>Why Scikit-Learn?</strong> Lightweight, industry-standard, fast, and optimal for classical vector classification.</li>
+                    <li><strong>Why SVC?</strong> SVMs excel in high-dimensional feature spaces where the number of features (4,096 pixel features) exceeds or compares with sample sizes.</li>
+                </ul>
+            </div>
+
+            <div class="mt-3">
+                <h5>2. Training Pipeline Details</h5>
+                <ul>
+                    <li><strong>Image Preprocessing:</strong> Images are read using OpenCV, converted to single-channel Grayscale, resized to 64x64 pixels, and normalized (scaled to 0–1).</li>
+                    <li><strong>Feature Vectorization:</strong> The 2D (64x64) pixel grid is flattened into a 1D vector of 4,096 numerical features per sample.</li>
+                    <li><strong>Model Persistence:</strong> The trained SVC model object is serialized and saved to disk as a binary <code>.pkl</code> (Pickle) file using Python's <code>pickle</code> module.</li>
+                </ul>
+            </div>
+
+            <div class="mt-3">
+                <h5>3. Inference Script & Database Integration</h5>
+                <ul>
+                    <li><strong>Inference:</strong> The inference module loads <code>model.pkl</code>, transforms any user-uploaded image using the exact same preprocessing pipeline, and predicts the class along with a confidence percentage.</li>
+                    <li><strong>Database:</strong> Every classification result (Image Path, Resultant Class, and UTC Timestamp) is saved to PostgreSQL using <strong>SQLAlchemy ORM</strong>.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

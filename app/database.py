@@ -2,29 +2,31 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# 1. Read Database URL from Environment Variable, or default to PostgreSQL / SQLite fallback
-# Format for PostgreSQL: postgresql://<user>:<password>@<host>:<port>/<dbname>
+# 1. Default to SQLite for local testing (zero password setup required)
+# In Docker (Phase 6), Docker Compose will set DATABASE_URL to PostgreSQL automatically.
 DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "postgresql://postgres:postgres@localhost:5432/smile_db"
+    "sqlite:///./smile_db.db"
 )
 
-# Fallback mechanism: if postgresql library isn't active locally yet, support sqlite for local testing
+# 2. Configure engine based on database type
 if DATABASE_URL.startswith("sqlite"):
-    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+    engine = create_engine(
+        DATABASE_URL, 
+        connect_args={"check_same_thread": False}
+    )
 else:
     engine = create_engine(DATABASE_URL)
 
-# 2. SessionLocal factory - produces independent DB session instances per request
+# 3. Create SessionLocal factory
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# 3. Base class for defining database models
+# 4. Declarative Base
 Base = declarative_base()
 
 def get_db():
     """
-    FastAPI Dependency helper that creates a clean database session for each request,
-    and closes it automatically after request completes.
+    FastAPI Dependency helper that yields a DB session and closes it after the request.
     """
     db = SessionLocal()
     try:

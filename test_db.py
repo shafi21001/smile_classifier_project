@@ -1,13 +1,5 @@
 from app.database import engine, Base, SessionLocal
 from app.models import ClassificationHistory
-import os
-
-# For local testing if PostgreSQL isn't running yet on your local machine,
-# we can set SQLite temporary fallback URL:
-os.environ["DATABASE_URL"] = "sqlite:///./test_smile.db"
-
-# Re-import engine after setting fallback env for testing
-from app.database import engine, SessionLocal
 
 def test_db_setup():
     print("1. Creating database tables if they do not exist...")

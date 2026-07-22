@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Train Model - Smile Classifier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h3 class="mb-3">🏋️ Train Smile Classifier Model</h3>
+            <p class="text-muted">Upload multiple images to train/retrain the classifier model. Uploaded images will be processed, converted to JPG, used to retrain <code>model.pkl</code>, and cleaned up.</p>
+            
+            {% if message %}
+            <div class="alert alert-info">{{ message }}</div>
+            {% endif %}
+
+            <form action="/train" method="post" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="smiling_files" class="form-label">Upload Smiling Images (Multiple):</label>
+                    <input class="form-control" type="file" id="smiling_files" name="smiling_files" multiple accept="image/*" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="non_smiling_files" class="form-label">Upload Not Smiling Images (Multiple):</label>
+                    <input class="form-control" type="file" id="non_smiling_files" name="non_smiling_files" multiple accept="image/*" required>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Start Model Retraining</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
