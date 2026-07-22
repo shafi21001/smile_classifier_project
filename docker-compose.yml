@@ -1,0 +1,39 @@
+networks:
+  smile_network:
+    name: YSDTP_B5_AI_30231
+    driver: bridge
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db_30231
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: smile_db
+    ports:
+      - "5433:5432"  # Changed host port from 5432 to 5433 to avoid conflict with local Postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - smile_network
+
+  web:
+    build: .
+    container_name: smile_classifier_app_30231
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/smile_db
+    volumes:
+      - ./app/static/uploads:/app/app/static/uploads
+      - ./ml:/app/ml
+    depends_on:
+      - db
+    networks:
+      - smile_network
+
+volumes:
+  postgres_data:
