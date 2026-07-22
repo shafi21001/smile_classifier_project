@@ -8,6 +8,14 @@
         <div class="card p-4">
             <h2 class="text-primary mb-3">Welcome to Smile Classifier - 30231</h2>
             <p class="lead">An end-to-end Machine Learning web application designed to classify faces into <strong>Smiling</strong> or <strong>Not Smiling</strong>.</p>
+            
+            <!-- Clickable Button to go to Classify page -->
+            <div class="my-3">
+                <a href="/classify" class="btn btn-primary btn-lg shadow">
+                    Classify Face Image
+                </a>
+            </div>
+
             <hr>
 
             <h4 class="mt-4">🛠️ Architecture & Technical Overview</h4>
@@ -40,6 +48,14 @@
                     <li><strong>Database:</strong> Every classification result (Image Path, Resultant Class, and UTC Timestamp) is saved to PostgreSQL using <strong>SQLAlchemy ORM</strong>.</li>
                 </ul>
             </div>
+
+            <!-- Bottom Action Button -->
+            <div class="mt-4 text-center">
+                <a href="/classify" class="btn btn-success btn-lg">
+                    🚀 Try Image Classification Now
+                </a>
+            </div>
+
         </div>
     </div>
 </div>
