@@ -1,41 +1,35 @@
 import os
-import io
 import uuid
 import shutil
 from PIL import Image
 
 def save_as_jpg(upload_file, target_directory: str) -> str:
     """
-    Reads an uploaded file, converts it to JPG format if necessary,
-    and saves it to disk with a unique UUID filename.
-    
-    Returns:
-        str: Relative file path where the JPG was saved.
+    Optimized for high-volume uploads (10,000+ files).
+    Streams image directly to disk, converts to JPG, and closes file descriptors
+    immediately to prevent memory leaks and OS file handle exhaustion.
     """
     os.makedirs(target_directory, exist_ok=True)
     
-    # Generate unique filename: e.g. "3f2a1b9c.jpg"
     unique_filename = f"{uuid.uuid4().hex}.jpg"
     full_save_path = os.path.join(target_directory, unique_filename)
 
-    # Read binary bytes from uploaded file
-    image_bytes = upload_file.file.read()
-    image = Image.open(io.BytesIO(image_bytes))
+    try:
+        # Stream image directly from upload file handle
+        with Image.open(upload_file.file) as image:
+            if image.mode in ("RGBA", "P", "LA", "CMYK"):
+                image = image.convert("RGB")
+            # Quality 85 optimizes write speed and reduces disk space usage
+            image.save(full_save_path, "JPEG", quality=85)
+    finally:
+        # CRITICAL FOR 10,000+ FILES: Close file stream handle immediately
+        upload_file.file.close()
 
-    # Convert modes like RGBA (transparent PNGs) or Palette images to RGB
-    if image.mode in ("RGBA", "P", "LA", "CMYK"):
-        image = image.convert("RGB")
-
-    # Save as JPEG format
-    image.save(full_save_path, "JPEG", quality=90)
-    
-    # Standardize path separators for web URLs (use forward slashes)
     return full_save_path.replace("\\", "/")
 
 def clear_directory_contents(directory_path: str):
     """
-    Deletes all files and subdirectories inside a given directory.
-    (Used to fulfill Requirement 12: deleting uploaded images after training).
+    Deletes all temporary files in training directory post-training.
     """
     if os.path.exists(directory_path):
         for item in os.listdir(directory_path):
