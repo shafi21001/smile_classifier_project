@@ -23,16 +23,9 @@ def load_model(model_path=MODEL_PATH):
     return model
 
 def predict_smile(image_path, model=None):
-    """
-    Takes an image path, preprocesses it, and returns the classification result.
-    
-    Returns:
-        tuple: (label_str, confidence_percentage)
-    """
     if model is None:
         model = load_model()
 
-    # Preprocess image
     img = cv2.imread(image_path)
     if img is None:
         raise ValueError(f"Could not load image at path: {image_path}")
@@ -40,14 +33,13 @@ def predict_smile(image_path, model=None):
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     resized = cv2.resize(gray, IMAGE_SIZE)
     normalized = resized / 255.0
-    features = normalized.flatten().reshape(1, -1)  # Reshape for single sample prediction
+    features = normalized.flatten().reshape(1, -1)
 
-    # Run Prediction
     prediction = model.predict(features)[0]
-    
-    # Get Probability / Confidence score
     probabilities = model.predict_proba(features)[0]
-    confidence = probabilities[prediction] * 100
+    
+    # CAST TO NATIVE PYTHON float() HERE:
+    confidence = float(probabilities[prediction] * 100)
 
     predicted_label = LABEL_MAP.get(prediction, "Unknown")
     

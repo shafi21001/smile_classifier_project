@@ -83,13 +83,16 @@ def handle_classify(
 ):
     uploads_dir = "app/static/uploads"
     
-    # Step 1: Save uploaded image as JPG in static file system (Requirements 10 & 11)
+    # 1. Save image as JPG
     saved_jpg_path = save_as_jpg(image_file, uploads_dir)
 
-    # Step 2: Run ML Inference on saved image
+    # 2. Run Inference
     predicted_class, confidence = predict_smile(saved_jpg_path)
+    
+    # ENSURE NATIVE PYTHON FLOAT TYPE FOR POSTGRESQL:
+    confidence = float(confidence)
 
-    # Step 3: Save result into Database (Requirements 13, 14 & 15)
+    # 3. Save into Database
     db_record = ClassificationHistory(
         image_path=saved_jpg_path,
         resultant_class=predicted_class,
@@ -99,7 +102,7 @@ def handle_classify(
     db.commit()
     db.refresh(db_record)
 
-    # Step 4: Render result page (Requirement 13)
+    # 4. Render Result Page
     return templates.TemplateResponse(
         request=request,
         name="result.html",
